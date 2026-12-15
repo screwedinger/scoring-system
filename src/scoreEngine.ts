@@ -1,10 +1,12 @@
-import type { PounceStatus, Team } from './types';
+import type { PounceStatus, Team } from "./types.ts";
 
 export const POUNCE_CORRECT_POINTS = 15;
 export const POUNCE_INCORRECT_POINTS = -10;
 
 export function pounceDelta(status: PounceStatus): number {
-  return status === 'incorrect' ? POUNCE_INCORRECT_POINTS : POUNCE_CORRECT_POINTS;
+  return status === "incorrect"
+    ? POUNCE_INCORRECT_POINTS
+    : POUNCE_CORRECT_POINTS;
 }
 
 export function applyScoreDeltas(
@@ -20,10 +22,10 @@ export function applyScoreDeltas(
 export function nextDirectTeamIndex(
   currentIndex: number,
   teamCount: number,
-  direction: 'clockwise' | 'anticlockwise',
+  direction: "clockwise" | "anticlockwise",
 ): number {
   if (teamCount <= 0) return 0;
-  const step = direction === 'clockwise' ? 1 : -1;
+  const step = direction === "clockwise" ? 1 : -1;
   return (currentIndex + step + teamCount) % teamCount;
 }
 

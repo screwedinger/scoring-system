@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/rooms/:path*", "destination": "/api" },
+    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
+  ]
+}

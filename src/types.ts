@@ -5,18 +5,14 @@ export interface Team {
 }
 
 export type QuizPhase =
-  | 'IDLE'
-  | 'POUNCING'
-  | 'BOUNCING'
-  | 'POUNCE_REVIEW'
-  | 'QUESTION_END';
+  "IDLE" | "POUNCING" | "BOUNCING" | "POUNCE_REVIEW" | "QUESTION_END";
 
-export type PounceStatus = 'pending' | 'correct' | 'incorrect';
+export type PounceStatus = "pending" | "correct" | "incorrect";
 
-export type BounceDirection = 'clockwise' | 'anticlockwise';
+export type BounceDirection = "clockwise" | "anticlockwise";
 
 export interface QuestionHistoryEntry {
-  type: 'question' | 'special_round';
+  type: "question" | "special_round";
   questionNumber?: number;
   roundName: string;
   direction?: BounceDirection;
@@ -24,7 +20,7 @@ export interface QuestionHistoryEntry {
   bounceResult?: { teamName: string; points: number }[] | null;
   pounceResults?: {
     teamName: string;
-    status: 'correct' | 'incorrect';
+    status: "correct" | "incorrect";
     points: number;
   }[];
   specialRoundResults?: { teamName: string; points: number }[];
@@ -32,21 +28,21 @@ export interface QuestionHistoryEntry {
 }
 
 export type QuizEventType =
-  | 'QUIZ_RESET'
-  | 'TEAM_COUNT_CHANGED'
-  | 'TEAM_RENAMED'
-  | 'SCORE_ADJUSTED'
-  | 'ROUND_SWITCHED'
-  | 'QUESTION_STARTED'
-  | 'POUNCE_TOGGLED'
-  | 'TIMER_TOGGLED'
-  | 'BOUNCE_SELECTION_CHANGED'
-  | 'BOUNCE_POINTS_CHANGED'
-  | 'BOUNCE_COMMITTED'
-  | 'POUNCE_RESULT_CHANGED'
-  | 'QUESTION_FINALIZED'
-  | 'QUESTION_ADVANCED'
-  | 'SPECIAL_ROUND_APPLIED';
+  | "QUIZ_RESET"
+  | "TEAM_COUNT_CHANGED"
+  | "TEAM_RENAMED"
+  | "SCORE_ADJUSTED"
+  | "ROUND_SWITCHED"
+  | "QUESTION_STARTED"
+  | "POUNCE_TOGGLED"
+  | "TIMER_TOGGLED"
+  | "BOUNCE_SELECTION_CHANGED"
+  | "BOUNCE_POINTS_CHANGED"
+  | "BOUNCE_COMMITTED"
+  | "POUNCE_RESULT_CHANGED"
+  | "QUESTION_FINALIZED"
+  | "QUESTION_ADVANCED"
+  | "SPECIAL_ROUND_APPLIED";
 
 export interface QuizEvent {
   id: string;
