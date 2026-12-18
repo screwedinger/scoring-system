@@ -1,19 +1,11 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
-import Phase1Tools from './Phase1Tools'
-import { installQuizKeyboardShortcuts } from './keyboardShortcuts'
-
-const removeQuizKeyboardShortcuts = installQuizKeyboardShortcuts()
-
-createRoot(document.getElementById('root')!).render(
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import "./index.css";
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
-    <Phase1Tools />
   </StrictMode>,
-)
-
-if (import.meta.hot) {
-  import.meta.hot.dispose(() => removeQuizKeyboardShortcuts())
-}
+);
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  void navigator.serviceWorker.register("/sw.js");

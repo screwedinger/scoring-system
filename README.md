@@ -1,67 +1,29 @@
-# ⚡ Pounce & Bounce Quiz score
+# Headrush Quiz Scorer
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-black?style=flat&logo=vercel)](https://scoring-system-ashen.vercel.app/)
-[![GitHub Repo](https://img.shields.io/badge/GitHub-Repository-blue?style=flat&logo=github)](https://github.com/screwedinger/scoring-system)
+A keyboard-operated Pounce & Bounce console for 8–10 teams. The local quizmaster and projector work offline. Online rooms add host-approved contestant phones and a read-only projector backed by Neon Postgres.
 
-A fast, keyboard-driven live scoring dashboard and dual-screen audience display designed specifically for the standard Indian collegiate/open **Pounce & Bounce** quiz format (8–10 teams).
+## Run locally
 
-Zero backend. Offline-ready. Built for live stage execution where speed and zero operator latency are critical.
+Use Node 24 and `npm ci`, then `npm run dev`. Open `/` for the offline console. For an offline reload, open the production build once on localhost or HTTPS with `npm run build && npm run preview`. The service worker caches the UI. Quiz data stays in this browser. Older Zustand saves migrate on first use.
 
----
+## Online rooms
 
-## 🎯 What It Does
+1. Copy `.env.example` to `.env.local` and set the server-only `DATABASE_URL` to your Neon connection string. The dedicated project for this rebuild is **headrush-scorer**.
+2. Run `npm run migrate` against that database. The migration is safe to repeat.
+3. Open `/host`, choose the number of seats and create a room. Open its Room panel to share the QR code, approve phones, or replace a team's submitting phone. Keep the host browser profile for access.
+4. Use an HTTPS URL reachable by the phones. A QR pointing to localhost only works on the host computer. Contestants use `/join/:code`, with approval and receipts restored at `/play/:code`. The projector opens at `/display/:code`. Reveal standings from Setup.
+5. On Vercel, configure the same server-side database variable, run the migration once, and build with `npm run build`. The repository includes the API entry point and SPA rewrites.
 
-Most general-purpose scorekeeping software breaks down when handling competitive trivia formats with blind betting and multi-team pass splits. This system coordinates the entire live loop:
+During a connectivity interruption, open the Room panel **between questions**, switch to manual play and collect paper pounces. Keep using the same host tab. When connected, finish the manual question and sync. The server replays the journal in a transaction and remembers the batch ID for retries. A competing room revision blocks sync and keeps the local journal available for review and export.
 
-* **Blind Pounce Logging:** Secret pounce slips are logged during an active 30-second countdown window without revealing scores or interrupting stage momentum.
-* **Automatic Bounce Queue Locking:** Teams that pounced are automatically barred from participating in the bounce pass sequence.
-* **Post-Bounce Blind Evaluation:** Pounces are only graded (`+15` / `-10`) *after* the bounce question is answered, preventing unfair clues or point leaks while the question is still live.
-* **Arbitrary Point Splits:** Distribute bounce points across 1 to 3 teams automatically (`+10`, `+5`, `+3.3`) or customize exact point distributions in-place (e.g., `+7` / `+3`).
-* **Multi-Round Turn Engine:** Automated turn rotation handling for clockwise (Round 1, starting Team 1) and reverse anti-clockwise sequences (Round 2, starting with the last team).
-* **Dual-Screen Projector Sync:** Direct audience display synchronization across detached browser windows via the native `BroadcastChannel` API—no internet connection, local servers, or WebSockets required.
-* **Batch Special Rounds:** Dedicated modal to inject custom positive or negative score deltas per team (e.g., written rounds, audio/visual theme sheets) without disrupting direct question order.
-* **Persistent Audit Ledger:** Full question-by-question scoring history tracking direct turns, bounce splits, pounce results, and timestamps with one-click **CSV export**.
+## Operate the console
 
----
+Enter activates the primary phase action. Space starts or pauses/resumes the timer. Digits 1–9 select the corresponding seats and 0 selects seat 10. During review a digit toggles that team's pounce grade. Unmarked pounces earn +15, incorrect pounces −10. Bounce selections split +10, +5 each, or +3.3 each. Edit a selected seat's amount for a custom split. Review shows the combined awards before a single commit.
 
-## 🕹️ Scoring Structure
+The team menu provides naming, active status, direct turn and manual adjustments. Use Question history → Correct question to attach a ruling to an earlier question. Setup includes round switching, batch special rounds and quiz details. CSV and JSON downloads are available during play.
 
-| Phase / Action | Base Points | Rule & Behavior |
-| :--- | :--- | :--- |
-| **Pounce (Correct)** | `+15` | Logged during 30s timer; evaluated post-bounce |
-| **Pounce (Incorrect)** | `-10` | Logged during 30s timer; evaluated post-bounce |
-| **Bounce (Solo)** | `+10` | Awarded to 1 eligible non-pouncing team |
-| **Bounce (Split)** | `+5` / `+3.3` (Editable) | Split across 2–3 teams; points can be overridden manually |
-| **Bounce (Pass)** | `0` | Advances the round without awarding bounce points |
-| **Special Round** | `+/- X` | Custom batch point additions or deductions committed with round tags |
+## Verification
 
----
+Run `npm run build`, `npm run lint` and `npm test`. With a migrated **test database** and Google Chrome installed, run `npm run test:e2e`. The browser suite creates test rooms. Set `CHROME_CHANNEL` to select another installed Playwright Chromium channel.
 
-## ⌨️ Single-Key Operator Workflow
-
-The entire scoring sequence can be operated without touching a mouse:
-
-| Key | Pounce Phase | Bounce Phase | Post-Bounce Pounce Review | Question End |
-| :--- | :--- | :--- | :--- | :--- |
-| **`Space`** | Start / Pause / Resume 30s Timer | — | — | — |
-| **`1` – `8` (or `0`)** | Toggle Team Pounce Slip | Toggle Team Bounce Selection | Toggle Grade (`+15` $\leftrightarrow$ `-10`) | — |
-| **`Enter`** | Skip Timer $\rightarrow$ Go to Bounce | Confirm Bounce $\rightarrow$ Reveal Pounces | Commit Pounce Scores | Advance to Next Question |
-
----
-
-## 🛠️ Tech Stack
-
-* **Frontend:** React 18, TypeScript, Vite, Tailwind CSS
-* **State Management:** Zustand with `persist` middleware (`localStorage`)
-* **Multi-Window Display Sync:** Web BroadcastChannel API (`quiz_display_channel`)
-* **Icons & Animation:** `lucide-react`, `canvas-confetti`
-
----
-
-## 🚀 Getting Started
-
-### 1. Clone & Install
-```bash
-git clone [https://github.com/screwedinger/scoring-system.git](https://github.com/screwedinger/scoring-system.git)
-cd scoring-system
-npm install
+The API serializes writes per room, checks host and phone credentials, and uses a unique receipt per room, question and team. Clients poll role-specific snapshots and render countdowns locally. A successful pounce is acknowledged directly by the submitting request.
