@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-api.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "migrate": "node --env-file-if-exists=.env.local --import tsx server/migrate.ts",
