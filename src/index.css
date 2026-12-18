@@ -486,3 +486,88 @@ hr {
     padding: 28px 20px;
   }
 }
+.console {
+  max-width: 1680px;
+  padding: 0 clamp(12px, 2.5vw, 42px) 12px;
+}
+.console .mast {
+  margin: 0;
+  min-height: 60px;
+  flex-direction: row;
+  align-items: center;
+}
+.menuTrigger {
+  white-space: nowrap;
+}
+#board-menu {
+  inset: 52px clamp(12px, 2.5vw, 42px) auto auto;
+  margin: 0;
+  padding: 6px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  width: 210px;
+  box-shadow: 0 14px 46px #0009;
+}
+#board-menu:not(:popover-open) {
+  display: none;
+}
+#board-menu:popover-open {
+  display: grid;
+  gap: 1px;
+}
+#board-menu button,
+#board-menu a {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 10px 12px;
+}
+#board-menu :is(button, a):hover {
+  background: #1e293b;
+}
+.console .phasePanel {
+  padding: clamp(16px, 2vw, 32px);
+}
+.console .seats article {
+  justify-content: space-between;
+}
+.console .seats h3 {
+  font-size: clamp(1.05rem, 1.65vw, 1.65rem);
+}
+.console .score {
+  font-size: clamp(1.5rem, 2.4vw, 2.5rem);
+}
+@media (min-width: 741px) {
+  .console .phasePanel {
+    min-height: calc(100svh - 136px);
+    display: flex;
+    flex-direction: column;
+  }
+  .console .seats {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+  .console .bar {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .console .phaseTitle {
+    flex: 1;
+  }
+  .console .bar .actions {
+    width: auto;
+  }
+}
+@media (max-width: 740px) {
+  .console .strip {
+    flex: 1;
+  }
+  .console .mast {
+    gap: 10px;
+  }
+  .console .direction {
+    display: none;
+  }
+}

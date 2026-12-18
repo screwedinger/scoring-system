@@ -12,6 +12,7 @@ test("ten seats, two approved phones, private projector, retries, late receipt, 
     screen = await projector.newPage();
   await host.goto("/host");
   await host.getByRole("button", { name: "Create room" }).click();
+  await host.getByRole("button", { name: /Menu/ }).click();
   const room = host.getByRole("button", { name: /^Room [A-F0-9]{8}$/ });
   const code = (await room.innerText()).split(" ")[1];
   await expect(host.locator("[data-seat]")).toHaveCount(10);
@@ -91,8 +92,11 @@ test("ten seats, two approved phones, private projector, retries, late receipt, 
   await host.getByLabel("Reason").fill("QM ruling");
   await host.getByRole("button", { name: "Apply adjustment" }).click();
   await expect(host.locator('[data-seat="9"] .score')).toHaveText("20");
+  await host.getByRole("button", { name: /Menu/ }).click();
   await host.getByRole("button", { name: "Question history" }).click();
   await expect(host.locator(".lower")).toContainText("QM ruling");
+  await host.getByRole("button", { name: "Close dialog" }).click();
+  await host.getByRole("button", { name: /Menu/ }).click();
   await host.getByRole("button", { name: "Setup" }).click();
   await host.getByRole("button", { name: "Reveal standings" }).click();
   await expect(
@@ -103,6 +107,7 @@ test("ten seats, two approved phones, private projector, retries, late receipt, 
     ["Export CSV", "csv"],
     ["Archive JSON", "json"],
   ]) {
+    await host.getByRole("button", { name: /Menu/ }).click();
     const saved = host.waitForEvent("download");
     await host.getByRole("button", { name }).click();
     const dl = await saved;
@@ -120,6 +125,7 @@ test("offline keyboard, dialog isolation, reverse rotation and persistence", asy
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: /Menu/ }).click();
   await page.getByRole("button", { name: "Setup" }).click();
   await page.getByRole("button", { name: "10 teams" }).click();
   await page.keyboard.press("Escape");
@@ -143,6 +149,7 @@ test("offline keyboard, dialog isolation, reverse rotation and persistence", asy
   await page.keyboard.press("Enter");
   await expect(page.locator('[data-seat="9"] .score')).toHaveText("-10");
   await expect(page.locator('[data-seat="10"] .score')).toHaveText("15");
+  await page.getByRole("button", { name: /Menu/ }).click();
   await page.getByRole("button", { name: "Setup" }).click();
   await page.getByRole("button", { name: "Switch to round 2" }).click();
   await page.keyboard.press("Escape");

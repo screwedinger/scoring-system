@@ -113,7 +113,7 @@ export default function Console({
       if (
         modal ||
         busy ||
-        document.querySelector("dialog[open]") ||
+        document.querySelector("dialog[open], :popover-open") ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
@@ -192,9 +192,37 @@ export default function Console({
             {b.round === 1 ? "↻ Clockwise" : "↺ Anti-clockwise"}
           </span>
         </section>
-        <nav>
+        <button className="menuTrigger" popoverTarget="board-menu">
+          ☰ Menu
+        </button>
+        <nav
+          id="board-menu"
+          popover="auto"
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a,button"))
+              e.currentTarget.hidePopover();
+          }}
+        >
           {controls}
           <button onClick={() => show("Quiz setup")}>Setup</button>
+          <button
+            onClick={() => {
+              setTab("Activity");
+              show("Records");
+            }}
+          >
+            Activity
+          </button>
+          <button
+            onClick={() => {
+              setTab("Question history");
+              show("Records");
+            }}
+          >
+            Question history
+          </button>
+          <button onClick={() => download(g, "csv")}>Export CSV</button>
+          <button onClick={() => download(g, "json")}>Archive JSON</button>
         </nav>
       </div>
       <div className="phasePanel">
@@ -375,78 +403,78 @@ export default function Console({
           Redo
         </button>
       </div>
-      <div className="lower">
-        <div className="row">
-          <nav>
-            {["Activity", "Question history"].map((x) => (
-              <button
-                aria-pressed={tab === x}
-                key={x}
-                onClick={() => setTab(x)}
-              >
-                {x}
-              </button>
-            ))}
-          </nav>
-          <nav>
-            <button onClick={() => download(g, "csv")}>Export CSV</button>
-            <button onClick={() => download(g, "json")}>Archive JSON</button>
-          </nav>
-        </div>
-        {tab === "Activity" ? (
-          <ul>
-            {g.activity.length ? (
-              g.activity.map((e, i) => <li key={i}>{e}</li>)
-            ) : (
-              <li>No team changes or corrections yet.</li>
-            )}
-          </ul>
-        ) : (
-          <ul>
-            {!b.history.length && <li>No questions committed yet.</li>}
-            {b.history.map((e, i) => (
-              <li key={e.id ?? i}>
-                <strong>
-                  {e.roundName}{" "}
-                  {e.questionNumber ? "· Q" + e.questionNumber : ""}
-                </strong>{" "}
-                {e.directTeamName && " · Direct " + e.directTeamName}
-                <p>
-                  {[
-                    ...(e.bounceResult ?? []).map(
-                      (r) => "Bounce · " + r.teamName + " " + signed(r.points),
-                    ),
-                    ...(e.pounceResults ?? []).map(
-                      (r) => "Pounce · " + r.teamName + " " + signed(r.points),
-                    ),
-                    ...(e.specialRoundResults ?? []).map(
-                      (r) => r.teamName + " " + signed(r.points),
-                    ),
-                  ].join(" / ") || "No awards"}
-                </p>
-                {e.corrections?.map((x, i) => (
-                  <p key={i}>{x}</p>
-                ))}
-                {e.id && (
-                  <button
-                    onClick={() => {
-                      setTarget(e.id!);
-                      show("Correction");
-                    }}
-                  >
-                    Correct question
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
       {modal && (
         <Modal
           title={modal === "Team" ? team.name : modal}
           close={() => show("")}
         >
+          {modal === "Records" && (
+            <div className="lower">
+              <div className="row">
+                <nav>
+                  {["Activity", "Question history"].map((x) => (
+                    <button
+                      aria-pressed={tab === x}
+                      key={x}
+                      onClick={() => setTab(x)}
+                    >
+                      {x}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+              {tab === "Activity" ? (
+                <ul>
+                  {g.activity.length ? (
+                    g.activity.map((e, i) => <li key={i}>{e}</li>)
+                  ) : (
+                    <li>No team changes or corrections yet.</li>
+                  )}
+                </ul>
+              ) : (
+                <ul>
+                  {!b.history.length && <li>No questions committed yet.</li>}
+                  {b.history.map((e, i) => (
+                    <li key={e.id ?? i}>
+                      <strong>
+                        {e.roundName}{" "}
+                        {e.questionNumber ? "· Q" + e.questionNumber : ""}
+                      </strong>{" "}
+                      {e.directTeamName && " · Direct " + e.directTeamName}
+                      <p>
+                        {[
+                          ...(e.bounceResult ?? []).map(
+                            (r) =>
+                              "Bounce · " + r.teamName + " " + signed(r.points),
+                          ),
+                          ...(e.pounceResults ?? []).map(
+                            (r) =>
+                              "Pounce · " + r.teamName + " " + signed(r.points),
+                          ),
+                          ...(e.specialRoundResults ?? []).map(
+                            (r) => r.teamName + " " + signed(r.points),
+                          ),
+                        ].join(" / ") || "No awards"}
+                      </p>
+                      {e.corrections?.map((x, i) => (
+                        <p key={i}>{x}</p>
+                      ))}
+                      {e.id && (
+                        <button
+                          onClick={() => {
+                            setTarget(e.id!);
+                            show("Correction");
+                          }}
+                        >
+                          Correct question
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           {modal === "Quiz setup" && (
             <>
               <p>
