@@ -304,23 +304,25 @@ export default function Console({
                   </button>
                 </div>
                 <h3>{t.name}</h3>
-                <strong className="score" data-sign={Math.sign(t.score)}>
-                  {t.score}
-                </strong>
                 <div className="seatFoot">
-                  <button
-                    className={
-                      p === "incorrect"
-                        ? "negative"
-                        : p || bounce
-                          ? "positive"
-                          : ""
-                    }
-                    disabled={!eligible || busy}
-                    onClick={() => seatAction(t.id)}
-                  >
-                    {text} {eligible && <kbd>{t.id % 10}</kbd>}
-                  </button>
+                  <strong className="score" data-sign={Math.sign(t.score)}>
+                    {t.score}
+                  </strong>
+                  {b.phase !== "IDLE" && b.phase !== "QUESTION_END" && (
+                    <button
+                      className={
+                        p === "incorrect"
+                          ? "negative"
+                          : p || bounce
+                            ? "positive"
+                            : ""
+                      }
+                      disabled={!eligible || busy}
+                      onClick={() => seatAction(t.id)}
+                    >
+                      {text} {eligible && <kbd>{t.id % 10}</kbd>}
+                    </button>
+                  )}
                   {b.phase === "BOUNCING" && bounce && (
                     <input
                       key={b.bounce[t.id]}

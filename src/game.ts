@@ -1,5 +1,5 @@
-import { defaultBouncePoints, pounceDelta } from "./scoreEngine.ts";
-import type { PounceStatus, QuestionHistoryEntry } from "./types.ts";
+import { defaultBouncePoints, pounceDelta } from "./scoreEngine.js";
+import type { PounceStatus, QuestionHistoryEntry } from "./types.js";
 
 export type Seat = { id: number; name: string; score: number; active: boolean };
 export type Phase =

@@ -1,1 +1,1 @@
-export { api as default } from "../server/api.ts";
+export { api as default } from "../server/api.js";

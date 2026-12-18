@@ -50,6 +50,13 @@ async function request(code: string, key = "", body?: unknown) {
       signal: AbortSignal.timeout(12000),
     },
   );
+  if (!res.headers.get("content-type")?.includes("application/json")) {
+    throw Error(
+      "Online rooms are unavailable (HTTP " +
+        res.status +
+        "). Try again or use the offline quizmaster.",
+    );
+  }
   const data = await res.json();
   if (!res.ok) throw Error(data.error || "Room request failed");
   return data;

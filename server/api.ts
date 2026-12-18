@@ -1,7 +1,7 @@
 import express from "express";
 import { randomBytes, createHash } from "node:crypto";
-import { act, expire, fresh, type Game, type Action } from "../src/game.ts";
-import { configure, pool } from "./db.ts";
+import { act, expire, fresh, type Game, type Action } from "../src/game.js";
+import { configure, pool } from "./db.js";
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const token = () => randomBytes(32).toString("hex");
 class ApiError extends Error {
