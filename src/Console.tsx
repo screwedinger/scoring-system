@@ -175,163 +175,187 @@ export default function Console({
   const split = Math.ceil(b.teams.length / 2),
     seats = [...b.teams.slice(0, split), ...b.teams.slice(split).reverse()];
   return (
-    <main className="console">
+    <main className="console" data-phase={b.phase}>
       <div className="mast">
-        <Brand />
+        <section className="strip" aria-label="Question status">
+          <b className="roundTag">
+            Round {b.round} • Q{b.question}
+          </b>
+          <span>
+            Direct<strong>{direct.name}</strong>
+          </span>
+          <span>
+            Next<strong>{next.name}</strong>
+          </span>
+          <span>{phases[b.phase]}</span>
+          <span className="direction">
+            {b.round === 1 ? "↻ Clockwise" : "↺ Anti-clockwise"}
+          </span>
+        </section>
         <nav>
           {controls}
           <button onClick={() => show("Quiz setup")}>Setup</button>
         </nav>
       </div>
-      <section className="strip">
-        {[
-          ["Round", String(b.round).padStart(2, "0")],
-          ["Question", String(b.question).padStart(2, "0")],
-          ["Phase", phases[b.phase]],
-          ["Direct", direct.name],
-          ["Next", next.name],
-        ].map(([k, v]) => (
-          <div key={k}>
-            <small>{k}</small>
-            <strong>{v}</strong>
+      <div className="phasePanel">
+        <section className="bar">
+          <div className="phaseTitle">
+            <div>
+              <small>
+                {
+                  {
+                    IDLE: "Pounce window",
+                    POUNCING: "Pounce window",
+                    BOUNCING: "Bounce turn",
+                    POUNCE_REVIEW: "Post-bounce reveal",
+                    QUESTION_END: "Question complete",
+                  }[b.phase]
+                }
+              </small>
+              <h1>
+                {b.phase === "IDLE"
+                  ? "Ready for Question"
+                  : phases[b.phase] + " · Question " + b.question}
+              </h1>
+            </div>
+            <strong className="timer">
+              <Clock {...b} now={now} />
+            </strong>
           </div>
-        ))}
-        <div>
-          <small>Countdown</small>
-          <strong>
-            <Clock {...b} now={now} />
-          </strong>
-        </div>
-      </section>
-      <section className="bar">
-        <div>
-          <small>SEATING PLAN</small>
-          <h1>
-            {b.phase === "IDLE"
-              ? "Ready for question " + b.question
-              : phases[b.phase] + " · Question " + b.question}
-          </h1>
-        </div>
-        <div className="actions">
-          {b.phase === "POUNCING" && (
-            <button onClick={() => dispatch({ type: "timer" })}>
-              {b.deadline ? "Pause" : "Resume"} <kbd>Space</kbd>
-            </button>
-          )}
-          <button
-            data-primary="true"
-            className="primary"
-            disabled={busy}
-            onClick={() => dispatch({ type: command })}
-          >
-            {label} <kbd>Enter</kbd>
-          </button>
-        </div>
-      </section>
-      <section
-        className="seats"
-        style={{ gridTemplateColumns: "repeat(" + split + ", minmax(0,1fr))" }}
-      >
-        {seats.map((t) => {
-          const p = b.pounces[t.id],
-            bounce = t.id in b.bounce,
-            review = b.phase === "POUNCE_REVIEW",
-            eligible =
-              t.active &&
-              (b.phase === "POUNCING" ||
-                (b.phase === "BOUNCING" && !p) ||
-                (review && !!p));
-          const text = !t.active
-            ? "Inactive"
-            : b.phase === "POUNCING"
-              ? p
-                ? "Pounce recorded"
-                : "Record pounce"
-              : b.phase === "BOUNCING"
-                ? p
-                  ? "Pounced · ineligible"
-                  : bounce
-                    ? "Selected · " + signed(b.bounce[t.id])
-                    : "Select bounce"
-                : review
-                  ? p
-                    ? p === "incorrect"
-                      ? "Incorrect −10"
-                      : p === "pending"
-                        ? "Pending +15"
-                        : "Correct +15"
-                    : bounce
-                      ? "Bounce " + signed(b.bounce[t.id])
-                      : "No award"
-                  : b.phase === "QUESTION_END"
-                    ? "Confirmed"
-                    : "Ready";
-          return (
-            <article
-              key={t.id}
-              data-seat={t.id}
-              className={t.id === b.direct ? "direct" : ""}
+          <div className="actions">
+            {b.phase === "POUNCING" && (
+              <button onClick={() => dispatch({ type: "timer" })}>
+                {b.deadline ? "Pause" : "Resume"} <kbd>Space</kbd>
+              </button>
+            )}
+            <button
+              data-primary="true"
+              className="primary"
+              disabled={busy}
+              onClick={() => dispatch({ type: command })}
             >
-              <div className="row">
-                <small>SEAT {String(t.id).padStart(2, "0")}</small>
-                {t.id === b.direct && <b className="amber">DIRECT</b>}
-                <button
-                  aria-label={"Edit " + t.name}
-                  onClick={() => openTeam(t)}
-                >
-                  •••
-                </button>
-              </div>
-              <h3>{t.name}</h3>
-              <strong className="score">{t.score}</strong>
-              <div className="seatFoot">
-                <button
-                  className={
-                    p === "incorrect"
-                      ? "negative"
-                      : p || bounce
-                        ? "positive"
-                        : ""
-                  }
-                  disabled={!eligible || busy}
-                  onClick={() => seatAction(t.id)}
-                >
-                  {text} {eligible && <kbd>{t.id % 10}</kbd>}
-                </button>
-                {b.phase === "BOUNCING" && bounce && (
-                  <input
-                    key={b.bounce[t.id]}
-                    aria-label={"Bounce points " + t.name}
-                    type="number"
-                    step="any"
-                    defaultValue={b.bounce[t.id]}
-                    onBlur={(e) => {
-                      if (
-                        e.target.value !== "" &&
-                        +e.target.value !== b.bounce[t.id]
-                      )
-                        dispatch({
-                          type: "points",
-                          id: t.id,
-                          value: +e.target.value,
-                        });
-                    }}
-                  />
-                )}
-              </div>
-            </article>
-          );
-        })}
-      </section>
-      {b.phase === "POUNCE_REVIEW" && (
-        <section className="preview">
-          <strong>Commit preview</strong>{" "}
-          {awards(b)
-            .map((a) => a.team.name + " " + signed(a.points))
-            .join(" · ") || "No points"}
-          <small>Pending pounces receive +15.</small>
+              {label} <kbd>Enter</kbd>
+            </button>
+          </div>
         </section>
-      )}
+        <section
+          className="seats"
+          style={{
+            gridTemplateColumns: "repeat(" + split + ", minmax(0,1fr))",
+          }}
+        >
+          {seats.map((t) => {
+            const p = b.pounces[t.id],
+              bounce = t.id in b.bounce,
+              review = b.phase === "POUNCE_REVIEW",
+              eligible =
+                t.active &&
+                (b.phase === "POUNCING" ||
+                  (b.phase === "BOUNCING" && !p) ||
+                  (review && !!p));
+            const text = !t.active
+              ? "Inactive"
+              : b.phase === "POUNCING"
+                ? p
+                  ? "Pounce recorded"
+                  : "Record pounce"
+                : b.phase === "BOUNCING"
+                  ? p
+                    ? "Pounced · ineligible"
+                    : bounce
+                      ? "Selected · " + signed(b.bounce[t.id])
+                      : "Select bounce"
+                  : review
+                    ? p
+                      ? p === "incorrect"
+                        ? "Incorrect −10"
+                        : p === "pending"
+                          ? "Pending +15"
+                          : "Correct +15"
+                      : bounce
+                        ? "Bounce " + signed(b.bounce[t.id])
+                        : "No award"
+                    : b.phase === "QUESTION_END"
+                      ? "Confirmed"
+                      : "Ready";
+            return (
+              <article
+                key={t.id}
+                data-seat={t.id}
+                data-mark={
+                  p
+                    ? review && p !== "incorrect"
+                      ? "correct"
+                      : "pounced"
+                    : bounce
+                      ? "bounce"
+                      : undefined
+                }
+                className={t.id === b.direct ? "direct" : ""}
+              >
+                <div className="row">
+                  <small>[{t.id}]</small>
+                  {t.id === b.direct && <b className="amber">DIRECT</b>}
+                  <button
+                    aria-label={"Edit " + t.name}
+                    onClick={() => openTeam(t)}
+                  >
+                    •••
+                  </button>
+                </div>
+                <h3>{t.name}</h3>
+                <strong className="score" data-sign={Math.sign(t.score)}>
+                  {t.score}
+                </strong>
+                <div className="seatFoot">
+                  <button
+                    className={
+                      p === "incorrect"
+                        ? "negative"
+                        : p || bounce
+                          ? "positive"
+                          : ""
+                    }
+                    disabled={!eligible || busy}
+                    onClick={() => seatAction(t.id)}
+                  >
+                    {text} {eligible && <kbd>{t.id % 10}</kbd>}
+                  </button>
+                  {b.phase === "BOUNCING" && bounce && (
+                    <input
+                      key={b.bounce[t.id]}
+                      aria-label={"Bounce points " + t.name}
+                      type="number"
+                      step="any"
+                      defaultValue={b.bounce[t.id]}
+                      onBlur={(e) => {
+                        if (
+                          e.target.value !== "" &&
+                          +e.target.value !== b.bounce[t.id]
+                        )
+                          dispatch({
+                            type: "points",
+                            id: t.id,
+                            value: +e.target.value,
+                          });
+                      }}
+                    />
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </section>
+        {b.phase === "POUNCE_REVIEW" && (
+          <section className="preview">
+            <strong>Commit preview</strong>{" "}
+            {awards(b)
+              .map((a) => a.team.name + " " + signed(a.points))
+              .join(" · ") || "No points"}
+            <small>Pending pounces receive +15.</small>
+          </section>
+        )}
+      </div>
       <div className="status">
         <span role="status">
           {error || g.feedback || "Ready for the first question"}
